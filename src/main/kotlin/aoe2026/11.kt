@@ -2,25 +2,39 @@ package org.example.aoe2026
 
 import kotlin.test.Test
 
-fun main() {
-//    0 3 6 9 12 15
-//    1 3 6 10 15 21
-//    10 13 16 21 30 45
-    println("solve")
-}
-
 fun historyPrediction(history: String): Long {
-    var prediction = 0L
-
-    
-    return prediction
+    return history.split("\n").fold(0L) { acc, v ->
+        val l = v.split(" ").map { it.toLong() }
+        acc + solve(l, l.last())
+    }
 }
 
-fun solve(history: List<Long>): Long {
-    val historyEvens = history.mapNotNull { if ((it.toInt() % 2) == 0) it else null }
-    val historyOdds = history.mapNotNull { if ((it.toInt() % 2) == 0) null else it }
-    val combined = historyEvens.mapIndexed { index, v -> v - historyOdds[index] }
+fun solve(history: List<Long>, prediction: Long): Long {
+    if (history.all { it == 0L }) return prediction
+    println("history! $history")
+    val combined = mutableListOf<Long>()
+    for (i in 0..<history.size-1) {
+        combined.add((history[i+1] - history[i]))
+    }
+    return solve(combined, prediction + combined.last())
+}
 
-    if (combined.last() == 0L) return 0L
-    return solve(combined)
+class Solve11Test {
+
+    @Test
+    fun solve() {
+//        0 3 6 9 12 15
+//        1 3 6 10 15 21
+//        10 13 16 21 30 45
+
+        val i = "0 3 6 9 12 15\n" +
+                "1 3 6 10 15 21\n" +
+                "10 13 16 21 30 45"
+
+        val input = requireNotNull(
+            javaClass.getResource("/input11.txt")
+        ).readText().trim()
+
+        println(historyPrediction(input))
+    }
 }
